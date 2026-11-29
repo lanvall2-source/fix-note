@@ -340,9 +340,17 @@ export function App() {
           <p>
             중복 구독 실시간 감지 | 1분 해지 바로가기 | 알뜰폰·대환대출 절약 계산기 | PWA 모바일 앱 지원
           </p>
-          <p className="text-[10px] text-slate-600">
-            &copy; 2026 FixNote. All rights reserved. 100% 브라우저 LocalStorage에만 안전하게 보관됩니다.
-          </p>
+          <div className="pt-2 border-t border-slate-850 text-[10px] text-slate-500 space-y-0.5">
+            <p>
+              <strong className="text-slate-400 font-semibold">서비스 운영사: 트리니티 (Trinity)</strong> | 대표자: 김성우 | 사업자등록번호: 412-11-52425
+            </p>
+            <p>
+              사업장 소재지: 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라) | 업태/종목: 도매 및 소매업 / 전자상거래 소매업 | 문의: lanvall2@gmail.com
+            </p>
+            <p className="text-slate-600">
+              &copy; {new Date().getFullYear()} 트리니티 (FixNote). All rights reserved. 100% 브라우저 LocalStorage에만 안전하게 보관됩니다.
+            </p>
+          </div>
         </div>
       </footer>
 
