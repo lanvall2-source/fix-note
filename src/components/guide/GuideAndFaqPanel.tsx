@@ -23,7 +23,10 @@ import {
   PieChart,
   LogOut,
   ExternalLink,
+  Tag,
+  Clock,
 } from "lucide-react";
+import { FIXNOTE_SEO_ARTICLES, SeoArticle } from "../../data/seoArticles";
 
 interface GuideAndFaqPanelProps {
   onOpenAddModal: () => void;
@@ -49,7 +52,9 @@ export function GuideAndFaqPanel({
   onOpenCancelGuide,
   onOpenSettingsModal,
 }: GuideAndFaqPanelProps) {
-  const [activeTab, setActiveTab] = useState<"guide" | "faq" | "standard">("guide");
+  const [activeTab, setActiveTab] = useState<"guide" | "faq" | "standard" | "magazine">("guide");
+  const [selectedArticleId, setSelectedArticleId] = useState<string>(FIXNOTE_SEO_ARTICLES[0].id);
+  const [openArticleFaq, setOpenArticleFaq] = useState<number | null>(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFaqCategory, setSelectedFaqCategory] = useState<FaqCategory>("all");
   const [openFaqIds, setOpenFaqIds] = useState<Record<string, boolean>>({
@@ -289,6 +294,21 @@ export function GuideAndFaqPanel({
           >
             <PieChart className="w-3.5 h-3.5" />
             <span>고정비 절약 기준표</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("magazine")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === "magazine"
+                ? "bg-amber-500 text-slate-950 shadow-sm"
+                : "bg-slate-800 hover:bg-slate-700 text-slate-300"
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>절약 매거진 &amp; SEO 지식 센터</span>
+            <span className="bg-amber-400/30 text-amber-200 text-[10px] px-1.5 py-0.2 rounded-full font-black">
+              {FIXNOTE_SEO_ARTICLES.length}
+            </span>
           </button>
         </div>
       </div>
@@ -680,6 +700,137 @@ export function GuideAndFaqPanel({
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ===================== TAB 4: 절약 매거진 & SEO 지식 센터 ===================== */}
+      {activeTab === "magazine" && (
+        <div className="space-y-5 animate-in fade-in duration-200">
+          {/* 아티클 선택 바 */}
+          <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-amber-400" />
+                <span>고정비 다이어트 실무 가이드 &amp; 절약 매거진</span>
+              </h3>
+              <span className="text-xs text-slate-400">정기 업데이트 수록</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {FIXNOTE_SEO_ARTICLES.map((art) => {
+                const isSelected = art.id === selectedArticleId;
+                return (
+                  <button
+                    key={art.id}
+                    type="button"
+                    onClick={() => setSelectedArticleId(art.id)}
+                    className={`p-3.5 rounded-xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                      isSelected
+                        ? "bg-amber-500/20 border-amber-400 text-white shadow-xs"
+                        : "bg-slate-800/60 border-slate-700/70 text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded font-extrabold bg-slate-700 text-amber-300">
+                          {art.category}
+                        </span>
+                        <span className="text-[10px] text-slate-400">{art.readTime}</span>
+                      </div>
+                      <h4 className="text-xs font-bold line-clamp-2 leading-snug">{art.title}</h4>
+                    </div>
+                    <span className="text-[10px] text-slate-400 mt-2 block">{art.date}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 현재 선택된 아티클 상세 본문 */}
+          {(() => {
+            const currentArt =
+              FIXNOTE_SEO_ARTICLES.find((a) => a.id === selectedArticleId) ||
+              FIXNOTE_SEO_ARTICLES[0];
+
+            return (
+              <div className="space-y-4">
+                <div className="bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-800 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      {currentArt.category}
+                    </span>
+                    <span className="text-xs text-slate-400">발행: {currentArt.date}</span>
+                    <span className="text-xs text-slate-400">·</span>
+                    <span className="text-xs text-slate-400">작성: {currentArt.author}</span>
+                  </div>
+
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
+                    {currentArt.title}
+                  </h3>
+
+                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed bg-slate-800/70 p-3.5 rounded-xl border border-slate-700/60">
+                    {currentArt.summary}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {currentArt.tags.map((t) => (
+                      <span key={t} className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                        #{t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 아티클 세부 문단 */}
+                <div className="space-y-3">
+                  {currentArt.content.map((sec, idx) => (
+                    <div key={idx} className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm space-y-2">
+                      <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>{sec.heading}</span>
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line pl-6">
+                        {sec.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* FAQ 섹션 */}
+                {currentArt.faqs.length > 0 && (
+                  <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm space-y-3">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
+                      <HelpCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>자주 묻는 질문 (FAQ)</span>
+                    </h4>
+                    {currentArt.faqs.map((faq, idx) => (
+                      <div key={idx} className="border border-slate-800 rounded-xl overflow-hidden bg-slate-850/60">
+                        <button
+                          type="button"
+                          onClick={() => setOpenArticleFaq(openArticleFaq === idx ? null : idx)}
+                          className="w-full text-left p-3.5 font-bold text-xs sm:text-sm text-slate-200 hover:text-white flex items-center justify-between gap-3 cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className="text-amber-400 font-black">Q.</span>
+                            {faq.q}
+                          </span>
+                          {openArticleFaq === idx ? (
+                            <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                          )}
+                        </button>
+                        {openArticleFaq === idx && (
+                          <div className="px-4 pb-3.5 pt-1 text-xs text-slate-300 border-t border-slate-800 bg-slate-950/40">
+                            <p className="leading-relaxed">{faq.a}</p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>
