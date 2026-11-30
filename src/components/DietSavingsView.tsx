@@ -301,6 +301,61 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
         </a>
       </div>
 
+      {/* 7. 쿠팡 생필품 정기배송 고정비 다이어트 위젯 (파트너스 제휴) */}
+      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950/30 to-slate-900 p-4 border border-rose-500/30 shadow-lg space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-black text-xs shrink-0">
+              C
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-black text-rose-400 px-1.5 py-0.2 rounded bg-rose-500/10 border border-rose-500/20">
+                  마트보다 최대 30% 절약
+                </span>
+                <h4 className="text-xs font-bold text-white">생필품 정기배송 고정비 다이어트</h4>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                매달 무겁게 사 오는 생수·세제·화장지, 정기배송 걸어두면 월 3~5만 원 자동 절약
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+          <a
+            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EC%2583%259D%25EC%2588%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_water"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-750 border border-slate-700 hover:border-rose-500/50 text-center transition-all group"
+          >
+            <div className="text-slate-400 text-[10px] group-hover:text-rose-400">생수/음료</div>
+            <div className="font-bold text-slate-200 text-xs mt-0.5">최저가 보기 →</div>
+          </a>
+          <a
+            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EB%25A1%25A4%25ED%2599%2594%25EC%259E%25A5%25EC%25A7%2580%2B%25EB%258C%2580%25EC%259A%25A9%25EB%259F%2589%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_tissue"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-750 border border-slate-700 hover:border-rose-500/50 text-center transition-all group"
+          >
+            <div className="text-slate-400 text-[10px] group-hover:text-rose-400">화장지/세제</div>
+            <div className="font-bold text-slate-200 text-xs mt-0.5">특가 보기 →</div>
+          </a>
+          <a
+            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25ED%2596%2587%25EB%25B0%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_food"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-750 border border-slate-700 hover:border-rose-500/50 text-center transition-all group"
+          >
+            <div className="text-slate-400 text-[10px] group-hover:text-rose-400">햇반/간편식</div>
+            <div className="font-bold text-slate-200 text-xs mt-0.5">할인 보기 →</div>
+          </a>
+        </div>
+        <p className="text-[9.5px] text-slate-500 text-center">
+          쿠팡 파트너스 활동의 일환으로, 구매 시 서비스 운영자에게 소정의 수수료가 제공될 수 있습니다.
+        </p>
+      </div>
+
     </div>
   );
 };

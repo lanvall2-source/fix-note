@@ -331,6 +331,24 @@ export function App() {
           >
             이용방법 &amp; FAQ
           </button>
+          <span className="text-slate-700">·</span>
+          <a
+            href="https://room-tetris.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-emerald-400 transition-colors cursor-pointer text-slate-400"
+          >
+            룸테트리스 (가구배치)
+          </a>
+          <span className="text-slate-700">·</span>
+          <a
+            href="https://gongsu-note-326s.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-amber-400 transition-colors cursor-pointer text-slate-400"
+          >
+            공수노트 (출역정산)
+          </a>
         </div>
 
         <div className="space-y-1 text-[11px] text-slate-500 leading-relaxed">
