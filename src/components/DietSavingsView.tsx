@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExpenseItem } from '../types';
 import { formatCurrency, formatShortWon } from '../utils/formatters';
 import { detectSubscriptionOverlaps } from '../utils/overlapDetector';
+import { isTossApp } from '../utils/env';
 import {
   Smartphone, Landmark, ExternalLink, ChevronRight,
   AlertTriangle, Gift, LogOut, Info, Lightbulb
@@ -16,6 +17,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
   items,
   onOpenCancelGuide
 }) => {
+  const inToss = isTossApp();
   const overlaps = detectSubscriptionOverlaps(items);
 
   const telecomItem = items.find(it => it.category === 'telecom' && it.name.includes('스마트폰'));
@@ -260,85 +262,90 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
         </div>
       </div>
 
-      {/* 6. 토스 숨은 환급금 찾기 제휴 카드 */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Gift className="w-4.5 h-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-              <span>토스 숨은 환급금 찾기</span>
-              <span className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-semibold">무료</span>
+      {/* 6~7. 일반 웹 전용 제휴 배너 (앱인토스 WebView에서는 정책상 숨김) */}
+      {!inToss && (
+        <>
+          {/* 6. 토스 숨은 환급금 찾기 제휴 카드 */}
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <Gift className="w-4.5 h-4.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                  <span>토스 숨은 환급금 찾기</span>
+                  <span className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-semibold">무료</span>
+                </div>
+                <div className="text-[11px] text-gray-500 mt-0.5 truncate">
+                  놓친 연말정산·종합소득세 환급금 조회
+                </div>
+              </div>
             </div>
-            <div className="text-[11px] text-gray-500 mt-0.5 truncate">
-              놓친 연말정산·종합소득세 환급금 조회
-            </div>
+            <a
+              href="https://tossincome.im/_m/d7vJn62"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3 py-2 rounded-xl transition-colors whitespace-nowrap"
+            >
+              <span>조회하기</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </a>
           </div>
-        </div>
-        <a
-          href="https://tossincome.im/_m/d7vJn62"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3 py-2 rounded-xl transition-colors whitespace-nowrap"
-        >
-          <span>조회하기</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-        </a>
-      </div>
 
-      {/* 7. 쿠팡 생필품 정기배송 위젯 */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-xs shrink-0">
-            C
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h4 className="text-xs font-bold text-gray-900">생필품 정기배송 절약</h4>
-              <span className="text-[10px] font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
-                정기할인
-              </span>
+          {/* 7. 쿠팡 생필품 정기배송 위젯 */}
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-xs shrink-0">
+                C
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h4 className="text-xs font-bold text-gray-900">생필품 정기배송 절약</h4>
+                  <span className="text-[10px] font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
+                    정기할인
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  생수·세제·화장지 등 반복 지출을 정기배송으로 줄여보세요
+                </p>
+              </div>
             </div>
-            <p className="text-[11px] text-gray-500 mt-0.5">
-              생수·세제·화장지 등 반복 지출을 정기배송으로 줄여보세요
+
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <a
+                href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EC%2583%259D%25EC%2588%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_water"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
+              >
+                <div className="text-gray-500 text-[10px]">생수/음료</div>
+                <div className="font-semibold text-gray-900 text-xs mt-0.5">최저가 →</div>
+              </a>
+              <a
+                href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EB%25A1%25A4%25ED%2599%2594%25EC%259E%25A5%25EC%25A7%2580%2B%25EB%258C%2580%25EC%259A%25A9%25EB%259F%2589%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_tissue"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
+              >
+                <div className="text-gray-500 text-[10px]">화장지/세제</div>
+                <div className="font-semibold text-gray-900 text-xs mt-0.5">특가 →</div>
+              </a>
+              <a
+                href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25ED%2596%2587%25EB%25B0%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_food"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
+              >
+                <div className="text-gray-500 text-[10px]">햇반/간편식</div>
+                <div className="font-semibold text-gray-900 text-xs mt-0.5">할인 →</div>
+              </a>
+            </div>
+            <p className="text-[10px] text-gray-400 text-center">
+              쿠팡 파트너스 활동의 일환으로, 구매 시 서비스 운영자에게 소정의 수수료가 제공될 수 있습니다.
             </p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          <a
-            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EC%2583%259D%25EC%2588%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_water"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
-          >
-            <div className="text-gray-500 text-[10px]">생수/음료</div>
-            <div className="font-semibold text-gray-900 text-xs mt-0.5">최저가 →</div>
-          </a>
-          <a
-            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EB%25A1%25A4%25ED%2599%2594%25EC%259E%25A5%25EC%25A7%2580%2B%25EB%258C%2580%25EC%259A%25A9%25EB%259F%2589%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_tissue"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
-          >
-            <div className="text-gray-500 text-[10px]">화장지/세제</div>
-            <div className="font-semibold text-gray-900 text-xs mt-0.5">특가 →</div>
-          </a>
-          <a
-            href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25ED%2596%2587%25EB%25B0%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_food"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
-          >
-            <div className="text-gray-500 text-[10px]">햇반/간편식</div>
-            <div className="font-semibold text-gray-900 text-xs mt-0.5">할인 →</div>
-          </a>
-        </div>
-        <p className="text-[10px] text-gray-400 text-center">
-          쿠팡 파트너스 활동의 일환으로, 구매 시 서비스 운영자에게 소정의 수수료가 제공될 수 있습니다.
-        </p>
-      </div>
+        </>
+      )}
     </div>
   );
 };

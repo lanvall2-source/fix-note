@@ -5,6 +5,7 @@ import {
   checkIsDemoData, INITIAL_DEMO_ITEMS
 } from './utils/storage';
 import { calculateDDay } from './utils/formatters';
+import { isTossApp } from './utils/env';
 import { Header } from './components/Header';
 import { BottomNav, NavTab } from './components/BottomNav';
 import { DashboardView } from './components/DashboardView';
@@ -77,6 +78,7 @@ export function App() {
 
   // 현재 데이터가 데모(체험) 데이터인지 여부
   const isDemo = checkIsDemoData(items);
+  const inToss = isTossApp();
 
   // 3일 이내 다가오는 결제 건수
   const upcomingCount = items.filter(it => it.isActive && calculateDDay(it.payDay).dDay <= 3).length;
@@ -344,24 +346,28 @@ export function App() {
           >
             이용방법 &amp; FAQ
           </button>
-          <span className="text-gray-300">·</span>
-          <a
-            href="https://room-tetris.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-gray-900 transition-colors cursor-pointer text-gray-500"
-          >
-            룸테트리스
-          </a>
-          <span className="text-gray-300">·</span>
-          <a
-            href="https://gongsu-note-326s.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-gray-900 transition-colors cursor-pointer text-gray-500"
-          >
-            공수노트
-          </a>
+          {!inToss && (
+            <>
+              <span className="text-gray-300">·</span>
+              <a
+                href="https://room-tetris.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-gray-900 transition-colors cursor-pointer text-gray-500"
+              >
+                룸테트리스
+              </a>
+              <span className="text-gray-300">·</span>
+              <a
+                href="https://gongsu-note-326s.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-gray-900 transition-colors cursor-pointer text-gray-500"
+              >
+                공수노트
+              </a>
+            </>
+          )}
         </div>
 
         <div className="space-y-1 text-[11px] text-gray-500 leading-relaxed">

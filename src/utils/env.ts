@@ -35,9 +35,14 @@ export function isTossApp(): boolean {
     // ignore
   }
 
-  // 4. 레퍼러 검사
+  // 4. 레퍼러 및 토스 미니앱 호스트 검사
+  const hostname = window.location.hostname || '';
+  if (hostname === 'tossmini.com' || hostname.endsWith('.tossmini.com')) {
+    return true;
+  }
+
   if (typeof document !== 'undefined' && document.referrer) {
-    if (document.referrer.includes('toss.im')) {
+    if (document.referrer.includes('toss.im') || document.referrer.includes('tossmini.com')) {
       return true;
     }
   }
