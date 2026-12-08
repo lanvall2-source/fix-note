@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+}
+
 @layer base {
   * {
     word-break: keep-all;
@@ -12,8 +16,8 @@
     line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    background-color: #030712;
-    color: #f3f4f6;
+    background-color: #F6F7F9;
+    color: #111827;
   }
 
   /* 폼 요소는 텍스트 선택 가능 */

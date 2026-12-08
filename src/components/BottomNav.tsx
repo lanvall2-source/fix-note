@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, CalendarDays, TrendingDown, ListTodo, Plus, HelpCircle } from 'lucide-react';
+import { Home, CalendarDays, TrendingDown, ListTodo, Plus } from 'lucide-react';
 
 export type NavTab = 'dashboard' | 'calendar' | 'diet' | 'items' | 'guide';
 
@@ -28,79 +28,83 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 text-slate-400 pb-safe">
-      <div className="max-w-xl mx-auto flex items-center justify-around px-2 py-1.5 relative">
-        
-        {/* 1. 대시보드 */}
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pb-safe">
+      <div className="max-w-xl mx-auto grid grid-cols-5 items-center h-14 px-1">
+        {/* 1. 홈 */}
         <button
+          type="button"
           onClick={() => handleTabClick('dashboard')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex flex-col items-center justify-center py-1 rounded-lg transition-colors cursor-pointer ${
             currentTab === 'dashboard'
-              ? 'text-emerald-400 font-bold'
-              : 'hover:text-slate-200'
+              ? 'text-gray-900 font-semibold'
+              : 'text-gray-400 hover:text-gray-600 font-medium'
           }`}
         >
-          <LayoutDashboard className={`w-5 h-5 ${currentTab === 'dashboard' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
-          <span className="text-[11px] mt-0.5">대시보드</span>
+          <Home className={`w-5 h-5 ${currentTab === 'dashboard' ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+          <span className="text-[11px] mt-0.5">홈</span>
         </button>
 
-        {/* 2. 결제일 달력 */}
+        {/* 2. 결제일 */}
         <button
+          type="button"
           onClick={() => handleTabClick('calendar')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all relative ${
+          className={`flex flex-col items-center justify-center py-1 rounded-lg transition-colors relative cursor-pointer ${
             currentTab === 'calendar'
-              ? 'text-emerald-400 font-bold'
-              : 'hover:text-slate-200'
+              ? 'text-gray-900 font-semibold'
+              : 'text-gray-400 hover:text-gray-600 font-medium'
           }`}
         >
-          <CalendarDays className={`w-5 h-5 ${currentTab === 'calendar' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+          <div className="relative">
+            <CalendarDays className={`w-5 h-5 ${currentTab === 'calendar' ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+            {upcomingCount > 0 && (
+              <span className="absolute -top-0.5 -right-1 w-1.5 h-1.5 rounded-full bg-blue-600" />
+            )}
+          </div>
           <span className="text-[11px] mt-0.5">결제일</span>
-          {upcomingCount > 0 && (
-            <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          )}
         </button>
 
-        {/* 중앙 빠른 추가 FAB */}
-        <div className="flex flex-col items-center justify-center -mt-5">
+        {/* 3. 빠른 추가 */}
+        <div className="flex items-center justify-center">
           <button
+            type="button"
             onClick={() => {
               triggerHaptic();
               onOpenAddModal();
             }}
             aria-label="고정비 등록"
-            className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/40 hover:scale-105 active:scale-95 transition-transform"
+            className="w-10 h-10 rounded-full bg-gray-900 hover:bg-gray-800 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer"
           >
-            <Plus className="w-6 h-6 stroke-[3]" />
+            <Plus className="w-5 h-5 stroke-[2.5]" />
           </button>
-          <span className="text-[10px] text-slate-400 mt-1 font-semibold">등록</span>
         </div>
 
-        {/* 3. 고정비 다이어트 */}
+        {/* 4. 절약 */}
         <button
+          type="button"
           onClick={() => handleTabClick('diet')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex flex-col items-center justify-center py-1 rounded-lg transition-colors cursor-pointer ${
             currentTab === 'diet'
-              ? 'text-emerald-400 font-bold'
-              : 'hover:text-slate-200'
+              ? 'text-gray-900 font-semibold'
+              : 'text-gray-400 hover:text-gray-600 font-medium'
           }`}
         >
-          <TrendingDown className={`w-5 h-5 ${currentTab === 'diet' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
-          <span className="text-[11px] mt-0.5">다이어트</span>
+          <TrendingDown className={`w-5 h-5 ${currentTab === 'diet' ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+          <span className="text-[11px] mt-0.5">절약</span>
         </button>
 
-        {/* 4. 전체 목록 */}
+        {/* 5. 목록 */}
         <button
+          type="button"
           onClick={() => handleTabClick('items')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
+          className={`flex flex-col items-center justify-center py-1 rounded-lg transition-colors cursor-pointer ${
             currentTab === 'items'
-              ? 'text-emerald-400 font-bold'
-              : 'hover:text-slate-200'
+              ? 'text-gray-900 font-semibold'
+              : 'text-gray-400 hover:text-gray-600 font-medium'
           }`}
         >
-          <ListTodo className={`w-5 h-5 ${currentTab === 'items' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+          <ListTodo className={`w-5 h-5 ${currentTab === 'items' ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
           <span className="text-[11px] mt-0.5">목록</span>
         </button>
-
       </div>
     </nav>
   );

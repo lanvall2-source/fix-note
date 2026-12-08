@@ -4,8 +4,8 @@
   "description": "구독·통신·관리비·보험·차량·대출 통합 고정비 관리기",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#F6F7F9",
+  "theme_color": "#FFFFFF",
   "orientation": "portrait",
   "lang": "ko-KR",
   "icons": [

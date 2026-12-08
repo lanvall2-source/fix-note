@@ -3,10 +3,7 @@ import { ExpenseItem, CategoryType } from '../types';
 import { CATEGORIES, CATEGORY_LIST } from '../data/categories';
 import { formatCurrency, getMonthlyEquivalent } from '../utils/formatters';
 import { CategoryIcon } from './CategoryIcon';
-import { 
-  Search, SlidersHorizontal, Trash2, Edit2, Pause, Play, 
-  Plus, Check, ArrowUpDown 
-} from 'lucide-react';
+import { Search, Trash2, Edit2, Pause, Play, Plus } from 'lucide-react';
 
 interface ItemsListViewProps {
   items: ExpenseItem[];
@@ -32,13 +29,10 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('amount_desc');
 
-  // 필터링 적용
   const filteredItems = items.filter(item => {
-    // 1. 카테고리 필터
     if (selectedCategoryFilter !== 'all' && item.category !== selectedCategoryFilter) {
       return false;
     }
-    // 2. 검색어 필터
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
       const matchName = item.name.toLowerCase().includes(term);
@@ -49,7 +43,6 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
     return true;
   });
 
-  // 정렬 적용
   const sortedItems = [...filteredItems].sort((a, b) => {
     if (sortBy === 'amount_desc') {
       return getMonthlyEquivalent(b) - getMonthlyEquivalent(a);
@@ -63,22 +56,21 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
     return 0;
   });
 
-  // 활성 항목 월 환산 합계
   const filteredTotal = filteredItems
     .filter(it => it.isActive)
     .reduce((acc, it) => acc + getMonthlyEquivalent(it), 0);
 
   return (
-    <div className="space-y-4 pb-6">
-      
-      {/* 1. 카테고리 필터 칩 바 */}
+    <div className="space-y-4 pb-6 break-keep">
+      {/* 1. 카테고리 필터 바 */}
       <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         <button
+          type="button"
           onClick={() => onSelectCategoryFilter('all')}
-          className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+          className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             selectedCategoryFilter === 'all'
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              ? 'bg-gray-900 text-white'
+              : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
           }`}
         >
           전체 ({items.length})
@@ -90,17 +82,18 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
 
           return (
             <button
+              type="button"
               key={cat.id}
               onClick={() => onSelectCategoryFilter(cat.id)}
-              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60'
+                  ? 'bg-gray-900 text-white font-semibold'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
               <CategoryIcon category={cat.id} className="w-3.5 h-3.5" />
               <span>{cat.shortLabel}</span>
-              <span className={`text-[10px] ${isSelected ? 'text-slate-900' : 'text-slate-400'}`}>
+              <span className={`text-[10px] tabular-nums ${isSelected ? 'text-gray-300' : 'text-gray-400'}`}>
                 {count}
               </span>
             </button>
@@ -111,21 +104,20 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
       {/* 2. 검색 및 정렬 바 */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="고정비 이름, 결제수단, 메모 검색..."
+            placeholder="이름, 결제수단, 메모 검색..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
+            className="w-full bg-white border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-blue-500"
           />
         </div>
 
-        {/* 정렬 드롭다운 */}
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          className="bg-slate-900 border border-slate-800 text-slate-300 text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-500/50"
+          className="bg-white border border-gray-200 text-gray-700 text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-blue-500 cursor-pointer"
         >
           <option value="amount_desc">금액 높은순</option>
           <option value="payday_asc">결제일 빠른순</option>
@@ -134,22 +126,23 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
       </div>
 
       {/* 3. 소계 안내 바 */}
-      <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-        <span>선택 항목 {sortedItems.length}개</span>
+      <div className="flex items-center justify-between text-xs text-gray-500 px-1">
+        <span className="tabular-nums">{sortedItems.length}개 항목</span>
         <span>
-          활성 월 합계: <strong className="text-emerald-400">{formatCurrency(filteredTotal)}</strong>
+          월 합계 <strong className="text-gray-900 font-bold tabular-nums">{formatCurrency(filteredTotal)}</strong>
         </span>
       </div>
 
-      {/* 4. 고정비 카드 목록 */}
+      {/* 4. 고정비 목록 */}
       {sortedItems.length === 0 ? (
-        <div className="py-16 text-center bg-slate-900/40 rounded-2xl border border-slate-800 p-6 space-y-3">
-          <p className="text-slate-400 text-xs">일치하는 고정비 항목이 없습니다.</p>
+        <div className="py-14 text-center bg-white rounded-2xl border border-gray-200/80 p-6 space-y-3">
+          <p className="text-gray-500 text-xs">일치하는 고정비 항목이 없습니다.</p>
           <button
+            type="button"
             onClick={onOpenAddModal}
-            className="inline-flex items-center gap-1.5 bg-emerald-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl"
+            className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-4 py-2 rounded-xl transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>새 고정비 추가</span>
           </button>
         </div>
@@ -162,126 +155,118 @@ export const ItemsListView: React.FC<ItemsListViewProps> = ({
             return (
               <div
                 key={item.id}
-                className={`p-3.5 rounded-2xl border transition-all ${
+                className={`p-3.5 sm:p-4 rounded-2xl border transition-colors ${
                   item.isActive
-                    ? 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
-                    : 'bg-slate-950/60 border-slate-850 opacity-60'
+                    ? 'bg-white border-gray-200/80 hover:border-gray-300 shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
+                    : 'bg-gray-50 border-gray-200/60 opacity-65'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  
-                  {/* 좌측 아이콘 & 정보 */}
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
-                      style={{ backgroundColor: `${meta.color}20`, color: meta.color }}
+                      style={{ backgroundColor: `${meta.color}14`, color: meta.color }}
                     >
                       <CategoryIcon category={item.category} iconName={item.icon} className="w-5 h-5" />
                     </div>
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-100">
+                        <span className="text-xs font-bold text-gray-900">
                           {item.name}
                         </span>
                         {!item.isActive && (
-                          <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.2 rounded border border-slate-700">
+                          <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded font-medium">
                             일시정지
                           </span>
                         )}
                         {item.sharingCount && item.sharingCount > 1 && (
-                          <span className="text-[10px] bg-purple-500/20 text-purple-300 px-1.5 py-0.2 rounded border border-purple-500/30">
-                            {item.sharingCount}인 쉐어
+                          <span className="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-medium">
+                            {item.sharingCount}인 분할
                           </span>
                         )}
                       </div>
 
-                      {/* 세부 메타 정보 */}
-                      <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-                        <span className="text-emerald-400 font-medium">매월 {item.payDay}일 결제</span>
+                      <div className="text-[11px] text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                        <span className="text-blue-600 font-medium tabular-nums">매월 {item.payDay}일</span>
                         {item.paymentMethod && <span>· {item.paymentMethod}</span>}
-                        {item.interestRate && <span>· 금리 {item.interestRate}%</span>}
+                        {item.interestRate && <span className="tabular-nums">· 금리 {item.interestRate}%</span>}
                       </div>
 
-                      {/* 메모 */}
                       {item.memo && (
-                        <p className="text-[11px] text-slate-400 mt-1.5 bg-slate-800/50 px-2 py-1 rounded-lg border border-slate-700/40">
+                        <p className="text-[11px] text-gray-600 mt-1.5 bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-200/60">
                           {item.memo}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  {/* 우측 금액 */}
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-extrabold text-white">
+                    <div className="text-sm font-bold text-gray-900 tabular-nums">
                       {formatCurrency(monthlyAmount)}
-                      <span className="text-[10px] font-normal text-slate-400 ml-0.5">/월</span>
+                      <span className="text-[10px] font-normal text-gray-400 ml-0.5">/월</span>
                     </div>
                     {item.billingCycle === 'yearly' && (
-                      <div className="text-[10px] text-amber-400 mt-0.5">
+                      <div className="text-[10px] text-gray-500 mt-0.5 tabular-nums">
                         연납 {formatCurrency(item.amount)}
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* 하단 액션 버튼 바 */}
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400">
+                <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
+                  <span className="text-[11px] text-gray-400 font-medium">
                     {meta.label}
                   </span>
 
                   <div className="flex items-center gap-1">
-                    {/* 활성/일시정지 토글 */}
                     <button
+                      type="button"
                       onClick={() => onToggleActive(item.id)}
-                      title={item.isActive ? "일시정지하기" : "다시 활성화하기"}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 text-xs flex items-center gap-1 transition-colors"
+                      title={item.isActive ? '일시정지하기' : '다시 활성화하기'}
+                      className="px-2 py-1 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 text-xs flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       {item.isActive ? (
                         <>
                           <Pause className="w-3.5 h-3.5" />
-                          <span className="text-[10px]">정지</span>
+                          <span className="text-[11px]">정지</span>
                         </>
                       ) : (
                         <>
-                          <Play className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-[10px] text-emerald-400">활성화</span>
+                          <Play className="w-3.5 h-3.5 text-blue-600" />
+                          <span className="text-[11px] text-blue-600 font-medium">활성화</span>
                         </>
                       )}
                     </button>
 
-                    {/* 수정 버튼 */}
                     <button
+                      type="button"
                       onClick={() => onEditItem(item)}
                       aria-label="수정"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
 
-                    {/* 삭제 버튼 */}
                     <button
+                      type="button"
                       onClick={() => {
                         if (confirm(`'${item.name}' 항목을 삭제하시겠습니까?`)) {
                           onDeleteItem(item.id);
                         }
                       }}
                       aria-label="삭제"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors"
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-
               </div>
             );
           })}
         </div>
       )}
-
     </div>
   );
 };
