@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Calendar,
   CheckCircle2,
@@ -21,6 +21,7 @@ import {
   FileText,
 } from "lucide-react";
 import { FIXNOTE_SEO_ARTICLES } from "../../data/seoArticles";
+import { trackEvent } from "../../lib/ga4";
 
 interface GuideAndFaqPanelProps {
   onOpenAddModal: () => void;
@@ -28,6 +29,8 @@ interface GuideAndFaqPanelProps {
   onGoToDiet: () => void;
   onOpenCancelGuide: () => void;
   onOpenSettingsModal: () => void;
+  initialArticleSlug?: string | null;
+  onSelectArticleSlug?: (slug: string) => void;
 }
 
 type FaqCategory = "all" | "start" | "diet" | "backup" | "tips";
@@ -44,9 +47,15 @@ export function GuideAndFaqPanel({
   onGoToCalendar,
   onGoToDiet,
   onOpenCancelGuide,
+  initialArticleSlug,
+  onSelectArticleSlug,
 }: GuideAndFaqPanelProps) {
-  const [activeTab, setActiveTab] = useState<"guide" | "faq" | "standard" | "magazine">("guide");
-  const [selectedArticleId, setSelectedArticleId] = useState<string>(FIXNOTE_SEO_ARTICLES[0].id);
+  const [activeTab, setActiveTab] = useState<"guide" | "faq" | "standard" | "magazine">(
+    initialArticleSlug ? "magazine" : "guide"
+  );
+  const [selectedArticleId, setSelectedArticleId] = useState<string>(
+    initialArticleSlug || FIXNOTE_SEO_ARTICLES[0].id
+  );
   const [openArticleFaq, setOpenArticleFaq] = useState<number | null>(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFaqCategory, setSelectedFaqCategory] = useState<FaqCategory>("all");
@@ -54,6 +63,17 @@ export function GuideAndFaqPanel({
     faq_1: true,
     faq_4: true,
   });
+
+  useEffect(() => {
+    if (!initialArticleSlug) return;
+    const matched = FIXNOTE_SEO_ARTICLES.find(
+      (a) => a.slug === initialArticleSlug || a.id === initialArticleSlug
+    );
+    if (matched) {
+      setActiveTab("magazine");
+      setSelectedArticleId(matched.id);
+    }
+  }, [initialArticleSlug]);
 
   const toggleFaq = (id: string) => {
     setOpenFaqIds((prev) => ({
@@ -593,7 +613,11 @@ export function GuideAndFaqPanel({
                   <button
                     key={art.id}
                     type="button"
-                    onClick={() => setSelectedArticleId(art.id)}
+                    onClick={() => {
+                      setSelectedArticleId(art.id);
+                      onSelectArticleSlug?.(art.slug);
+                      trackEvent("guide_article_select", { slug: art.slug });
+                    }}
                     className={`p-3 rounded-xl text-left transition-colors border cursor-pointer flex flex-col justify-between ${
                       isSelected
                         ? "bg-blue-50/70 border-blue-500 text-gray-900"
@@ -696,6 +720,28 @@ export function GuideAndFaqPanel({
                     ))}
                   </div>
                 )}
+
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-gray-900">
+                      우리 집 고정비는 얼마나 줄일 수 있을까요?
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-0.5">
+                      알뜰폰 전환과 대환대출 절감액을 10초 만에 계산해 보세요.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackEvent("guide_to_diet_cta", { slug: currentArt.slug });
+                      onGoToDiet();
+                    }}
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <TrendingDown className="w-3.5 h-3.5" />
+                    <span>내 고정비 절약액 바로 계산하기</span>
+                  </button>
+                </div>
               </div>
             );
           })()}

@@ -3,9 +3,10 @@ import { ExpenseItem } from '../types';
 import { formatCurrency, formatShortWon } from '../utils/formatters';
 import { detectSubscriptionOverlaps } from '../utils/overlapDetector';
 import { isTossApp } from '../utils/env';
+import { trackEvent } from '../lib/ga4';
 import {
   Smartphone, Landmark, ExternalLink, ChevronRight,
-  AlertTriangle, Gift, LogOut, Info, Lightbulb
+  AlertTriangle, Gift, LogOut, Info, Lightbulb, Copy, Check
 } from 'lucide-react';
 
 interface DietSavingsViewProps {
@@ -19,6 +20,8 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
 }) => {
   const inToss = isTossApp();
   const overlaps = detectSubscriptionOverlaps(items);
+  const [copiedReport, setCopiedReport] = useState(false);
+  const [includeShareLink, setIncludeShareLink] = useState(!inToss);
 
   const telecomItem = items.find(it => it.category === 'telecom' && it.name.includes('스마트폰'));
   const [currentTelecom, setCurrentTelecom] = useState<number>(telecomItem ? telecomItem.amount : 79000);
@@ -39,6 +42,39 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
   const estimatedCarSaving = Math.round(carInsuranceAmount * 0.17);
 
   const totalPotentialYearlySaving = yearlyTelecomSaving + yearlyLoanSaving + estimatedCarSaving;
+
+  const handleCopyReport = async () => {
+    const shareFooter =
+      !inToss && includeShareLink
+        ? '\n\n고정비노트 무료 절약 계산기: https://fix-note-alpha.vercel.app/diet'
+        : '';
+
+    const text =
+      [
+        `[고정비노트] 연간 고정비 절약 진단`,
+        `• 예상 총 절약액: 연 ${formatShortWon(totalPotentialYearlySaving)}`,
+        `• 통신비(알뜰폰 전환): 연 ${formatShortWon(yearlyTelecomSaving)} (월 ${formatCurrency(monthlyTelecomSaving)})`,
+        `• 대출이자(${interestDrop}%p 인하): 연 ${formatShortWon(yearlyLoanSaving)} (월 ${formatCurrency(monthlyLoanSaving)})`,
+        `• 자동차보험 예상 절감: 연 ${formatShortWon(estimatedCarSaving)}`,
+        overlaps.length > 0 ? `• 중복 구독 감지: ${overlaps.length}건 정리 권장` : '',
+      ]
+        .filter(Boolean)
+        .join('\n') + shareFooter;
+
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted webview
+    }
+
+    trackEvent('copy_savings_report', {
+      source: 'diet',
+      yearly_saving: totalPotentialYearlySaving,
+      include_link: !inToss && includeShareLink,
+    });
+  };
 
   return (
     <div className="space-y-4 pb-6 break-keep">
@@ -65,6 +101,39 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
             <span className="text-[11px] text-gray-500 block whitespace-nowrap">자동차보험</span>
             <div className="font-bold text-gray-900 mt-0.5 tabular-nums">{formatShortWon(estimatedCarSaving)}</div>
           </div>
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2 flex-wrap">
+          {!inToss ? (
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={includeShareLink}
+                onChange={(e) => setIncludeShareLink(e.target.checked)}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span>서비스 링크 포함</span>
+            </label>
+          ) : (
+            <span className="text-[11px] text-gray-400">내 진단 요약 복사</span>
+          )}
+          <button
+            type="button"
+            onClick={handleCopyReport}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 hover:text-gray-900 bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+          >
+            {copiedReport ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-700">진단 결과 복사됨</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>절약 진단 결과 복사</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
@@ -199,6 +268,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
             href="https://www.mvnohub.kr"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent('outbound_affiliate_click', { target: 'mvnohub' })}
             className="flex items-center gap-1 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-xs px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
           >
             <span>요금제 비교</span>
@@ -234,7 +304,10 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
               <button
                 type="button"
                 key={amount}
-                onClick={() => setLoanBalance(amount)}
+                onClick={() => {
+                  setLoanBalance(amount);
+                  trackEvent('diet_loan_preset_click', { loan_balance: amount });
+                }}
                 className={`flex-1 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer tabular-nums ${
                   loanBalance === amount
                     ? 'bg-gray-900 border-gray-900 text-white font-semibold'
@@ -285,6 +358,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
               href="https://tossincome.im/_m/d7vJn62"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('outbound_affiliate_click', { target: 'toss_refund' })}
               className="shrink-0 flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3 py-2 rounded-xl transition-colors whitespace-nowrap"
             >
               <span>조회하기</span>
@@ -316,6 +390,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
                 href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EC%2583%259D%25EC%2588%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_water"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('outbound_affiliate_click', { target: 'coupang_water' })}
                 className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
               >
                 <div className="text-gray-500 text-[10px]">생수/음료</div>
@@ -325,6 +400,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
                 href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25EB%25A1%25A4%25ED%2599%2594%25EC%259E%25A5%25EC%25A7%2580%2B%25EB%258C%2580%25EC%259A%25A9%25EB%259F%2589%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_tissue"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('outbound_affiliate_click', { target: 'coupang_tissue' })}
                 className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
               >
                 <div className="text-gray-500 text-[10px]">화장지/세제</div>
@@ -334,6 +410,7 @@ export const DietSavingsView: React.FC<DietSavingsViewProps> = ({
                 href="https://link.coupang.com/gateway.ec?landing=https%3A%2F%2Fwww.coupang.com%2Fnp%2Fsearch%3Fcomponent%3D%26q%3D%25ED%2596%2587%25EB%25B0%2598%2B%25EC%25A0%2595%25EA%25B8%25B0%25EB%25B0%25B0%25EC%2586%25A1%26channel%3Duser&trackingCode=AF5768110&subId=fixnote_food"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('outbound_affiliate_click', { target: 'coupang_food' })}
                 className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-center transition-colors"
               >
                 <div className="text-gray-500 text-[10px]">햇반/간편식</div>

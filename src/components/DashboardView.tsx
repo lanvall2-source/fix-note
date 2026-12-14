@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExpenseItem, CategoryType, PresetItem, UserSettings } from '../types';
 import { CATEGORIES, CATEGORY_LIST } from '../data/categories';
 import { POPULAR_PRESETS } from '../data/presets';
 import { detectSubscriptionOverlaps } from '../utils/overlapDetector';
 import { formatCurrency, formatShortWon, getMonthlyEquivalent, calculateDDay } from '../utils/formatters';
+import { isTossApp } from '../utils/env';
+import { trackEvent } from '../lib/ga4';
 import { CategoryIcon } from './CategoryIcon';
-import { TrendingDown, ChevronRight, AlertTriangle, LogOut, CalendarClock, Plus } from 'lucide-react';
+import { TrendingDown, ChevronRight, AlertTriangle, LogOut, CalendarClock, Plus, Copy, Check } from 'lucide-react';
 
 interface DashboardViewProps {
   items: ExpenseItem[];
@@ -27,6 +29,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onEditItem,
   onOpenCancelGuide
 }) => {
+  const [copiedSummary, setCopiedSummary] = useState(false);
+  const inToss = isTossApp();
   const activeItems = items.filter(item => item.isActive);
   const overlaps = detectSubscriptionOverlaps(items);
 
@@ -53,6 +57,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     .sort((a, b) => a.dDay - b.dDay)
     .slice(0, 5);
 
+  const handleCopySummary = async () => {
+    const topCategories = categoryStats
+      .slice(0, 3)
+      .map((s) => `• ${s.category.label}: ${formatCurrency(s.sum)} (${s.percentage}%)`)
+      .join('\n');
+
+    const overlapNote =
+      overlaps.length > 0
+        ? `\n⚠ 중복 구독 감지: ${overlaps[0].title} (월 ${formatShortWon(overlaps[0].monthlyTotal)})`
+        : '';
+
+    const footerLine = inToss
+      ? ''
+      : '\n\n고정비노트 무료 계산기: https://fix-note-alpha.vercel.app/diet';
+
+    const reportText = [
+      `[고정비노트] 이번 달 고정비 요약`,
+      `• 월 고정비 합계: ${formatCurrency(monthlyTotal)} (활성 ${activeItems.length}건)`,
+      `• 연간 환산 지출: 약 ${formatShortWon(yearlyTotal)}`,
+      topCategories ? `\n주요 지출 TOP 3\n${topCategories}` : '',
+      overlapNote,
+    ]
+      .filter(Boolean)
+      .join('\n') + footerLine;
+
+    try {
+      await navigator.clipboard?.writeText(reportText);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted webview
+    }
+
+    trackEvent('copy_savings_report', {
+      source: 'dashboard',
+      monthly_total: monthlyTotal,
+      item_count: activeItems.length,
+    });
+  };
+
   return (
     <div className="space-y-4 pb-6 break-keep">
       {/* 1. 메인 월간 고정비 요약 카드 */}
@@ -78,14 +122,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               약 {formatShortWon(yearlyTotal)}
             </strong>
           </div>
-          <button
-            type="button"
-            onClick={onGoToDietTab}
-            className="flex items-center gap-0.5 font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <span>절약 계산기</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200/70 px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {copiedSummary ? (
+                <>
+                  <Check className="w-3 h-3 text-emerald-600" />
+                  <span className="text-emerald-700 font-semibold">복사됨</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3 h-3" />
+                  <span>요약 복사</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onGoToDietTab}
+              className="flex items-center gap-0.5 font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>절약 계산기</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 
